@@ -1,0 +1,20 @@
+# Hardy–Berndt Sum Lab
+
+An interactive companion to *Finite averages of a Hardy–Berndt sum: divisor formulas and prime denominators* (Berndt, Bhat, Albattal, Ye, Zaharescu; manuscript in preparation) and the follow-up note *Properties of T₂(c)*.
+
+Open `index.html` in a browser. Everything runs locally, with no build step.
+
+- **Experiment 1:** exact values of S(c), T₁(c), T₂(c) for one c, checked against the theorems in the paper.
+- **Experiment 2:** growth of 𝒮(c) = −S(c) compared with the proposed asymptotic (6.18).
+- **Experiment 3:** numerical convergence of the proved summatory formulas.
+- **Experiment 4:** prime denominators and the congruence 2^(p−1) ≡ 1 + p (mod p²).
+
+`NOTE-question-6-13.md` records numerical evidence on Question 6.13 up to c = 20000.
+
+## Reproducing the block statistics
+
+```bash
+cat scripts/engine.js scripts/block_stats.js > /tmp/hb.js && node /tmp/hb.js
+```
+
+On macOS without Node, run the same file with `osascript -l JavaScript /tmp/hb.js`. It takes about two minutes.
