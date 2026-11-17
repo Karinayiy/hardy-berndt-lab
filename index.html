@@ -6,7 +6,7 @@
 <title>Hardy–Berndt Sum Lab</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
 *,*::before,*::after{box-sizing:border-box}
 html,body{margin:0}
@@ -19,6 +19,7 @@ html,body{margin:0}
   --display:"Instrument Serif", "Iowan Old Style", Georgia, serif;
   --body:"Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono:"JetBrains Mono", ui-monospace, Menlo, monospace;
+  --math:"STIX Two Text", "Cambria Math", "Times New Roman", serif;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#10131b; --panel:#171b26; --fg:#e7eaf3; --muted:#9aa3b8; --line:#2a3042;
@@ -37,7 +38,7 @@ h1 i{color:var(--accent)}
 h2{font-family:var(--display);font-weight:400;font-size:30px;margin:0;line-height:1.1;text-wrap:balance}
 .sub{color:var(--muted);font-size:14px}
 p{margin:0;max-width:68ch}
-.def{font-family:var(--display);font-size:22px;line-height:1.4;padding:14px 18px;border-left:3px solid var(--accent);background:var(--soft);border-radius:0 6px 6px 0;max-width:none;overflow-x:auto}
+.def{font-family:var(--math);font-size:22px;line-height:1.4;padding:14px 18px;border-left:3px solid var(--accent);background:var(--soft);border-radius:0 6px 6px 0;max-width:none;overflow-x:auto}
 .def small{font-family:var(--body);font-size:13px;color:var(--muted);display:block;margin-top:4px}
 section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:22px clamp(16px,3vw,28px);display:flex;flex-direction:column;gap:16px;min-width:0}
 .sechead{display:flex;flex-direction:column;gap:4px}
@@ -83,6 +84,23 @@ tr.hit td{color:var(--accent);font-weight:500}
 .tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 @media (max-width:820px){.tri{grid-template-columns:minmax(0,1fr)}}
 .note{font-size:13px;color:var(--muted)}
+.toc{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px}
+.toc a{color:var(--muted);text-decoration:none;border-bottom:1px solid transparent;padding-bottom:2px}
+.toc a:hover{color:var(--accent);border-color:var(--accent)}
+.toc b{font-family:var(--mono);font-weight:500;color:var(--accent);margin-right:6px;font-size:11px}
+.findings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+@media (max-width:760px){.findings{grid-template-columns:minmax(0,1fr)}}
+.finding{background:var(--panel);padding:16px 18px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.finding .big{font-family:var(--math);font-size:26px;line-height:1.15;font-variant-numeric:tabular-nums}
+.finding .big em{color:var(--accent);font-style:normal}
+.finding .what{font-size:13px;color:var(--muted)}
+.finding .tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase}
+.finding .tag.proved{color:var(--ok)}.finding .tag.open{color:var(--warn)}
+.plotwrap{position:relative}
+.tip{position:absolute;pointer-events:none;transform:translate(-50%,calc(-100% - 10px));background:var(--fg);color:var(--bg);font-family:var(--mono);font-size:11.5px;line-height:1.45;padding:6px 9px;border-radius:6px;white-space:nowrap;z-index:2}
+.tip::after{content:"";position:absolute;left:50%;bottom:-4px;width:8px;height:8px;background:var(--fg);transform:translateX(-50%) rotate(45deg)}
+.ring{position:absolute;width:10px;height:10px;border:2px solid var(--fg);border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+#gChart{cursor:crosshair}
 footer{font-size:12.5px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -97,7 +115,19 @@ footer{font-size:12.5px;color:var(--muted);display:flex;flex-direction:column;ga
     S(c) = Σ<sub>d=1</sub><sup>c</sup> Σ<sub>j=1</sub><sup>c</sup> (−1)<sup>⌊dj/c⌋</sup> ((j/c)),&nbsp;&nbsp; 𝒮(c) = −S(c)
     <small>((x)) is the sawtooth: x − ⌊x⌋ − ½ off the integers, 0 on them. Extending j to 2c gives T₂(c); extending d to 2c gives T₁(c); extending both gives T(c) = 0.</small>
   </div>
+  <nav class="toc" aria-label="Experiments">
+    <a href="#one"><b>1</b>One denominator</a>
+    <a href="#growth"><b>2</b>Pointwise growth</a>
+    <a href="#sums"><b>3</b>Summatory asymptotics</a>
+    <a href="#primes"><b>4</b>Prime denominators</a>
+  </nav>
 </header>
+
+<div class="findings" aria-label="Key results">
+  <div class="finding"><span class="tag proved">Checked · Conjecture 6.12</span><span class="big">𝒮(<i>c</i>) &gt; 0</span><span class="what">for every 4 ≤ c ≤ 6000, with exact values.</span></div>
+  <div class="finding"><span class="tag proved">Checked · Theorem 6.9</span><span class="big"><em>29, 37, 3373</em></span><span class="what">are the only primes p &lt; 10⁶ with S(p) an integer.</span></div>
+  <div class="finding"><span class="tag open">New evidence · Question 6.13</span><span class="big"><em>−0.263</em> vs −0.029</span><span class="what">mean of 𝒮(c)/c − (log c)/4 for c up to 20000, against the constant in (6.18).</span></div>
+</div>
 
 <!-- 1. single denominator -->
 <section id="one">
@@ -118,7 +148,7 @@ footer{font-size:12.5px;color:var(--muted);display:flex;flex-direction:column;ga
       <figcaption>Summand (−1)<sup>⌊dj/c⌋</sup>((j/c)): row d (top = 1), column j (left = 1). <span style="color:var(--pos)">Orange</span> positive, <span style="color:var(--neg)">blue</span> negative, intensity = |((j/c))|. Shown for c ≤ 400.</figcaption>
     </figure>
     <figure>
-      <canvas id="rows" height="300" aria-label="Row sums R_c(d)"></canvas>
+      <canvas id="rows" height="300" data-square="1" aria-label="Row sums R_c(d)"></canvas>
       <figcaption>Row sums R<sub>c</sub>(d) = Σ<sub>j</sub>(−1)<sup>⌊dj/c⌋</sup>((j/c)). Odd rows carry only the integral part S₁, even rows only S₂ (Theorem 6.1). <span style="color:var(--pos)">■</span> odd d, <span style="color:var(--neg)">■</span> even d.</figcaption>
     </figure>
   </div>
@@ -140,7 +170,9 @@ footer{font-size:12.5px;color:var(--muted);display:flex;flex-direction:column;ga
     <span class="status" id="nStatus"></span>
   </div>
   <figure>
-    <canvas id="gChart" height="380" aria-label="Growth of S(c)"></canvas>
+    <div class="plotwrap"><div class="ring" id="gRing" hidden></div><div class="tip" id="gTip" hidden></div>
+    <canvas id="gChart" height="380" aria-label="Growth of S(c)"></canvas></div>
+    <figcaption>Hover a point for its exact value. Click it to open that c in Experiment 1.</figcaption>
     <div class="legend">
       <span><i class="sw" style="background:var(--muted)"></i>composite c</span>
       <span><i class="sw" style="background:var(--accent)"></i>prime c</span>
@@ -215,11 +247,12 @@ const isPow2=n=>n>0&&(n&(n-1))===0;
 function bgcd(a,b){a=a<0n?-a:a;b=b<0n?-b:b;while(b){[a,b]=[b,a%b]}return a}
 function frac(n,d){ // n,d Numbers (safe ints) -> reduced string
   let N=BigInt(n),D=BigInt(d);if(D<0n){N=-N;D=-D}const g=bgcd(N,D)||1n;N/=g;D/=g;
-  return D===1n?N.toString():`${N}/${D}`}
-const fmt=(x,k=6)=>Math.abs(x)>=1e5?x.toExponential(4):(+x.toFixed(k)).toString();
+  return (D===1n?N.toString():`${N}/${D}`).replace('-','−')}
+const fmt=(x,k=6)=>(Math.abs(x)>=1e5?x.toExponential(4):(+x.toFixed(k)).toString()).replace('-','−');
+const lbl=v=>String(v).replace('-','−');
 
 // ---------- canvas plotting ----------
-function setupCanvas(cv){const dpr=window.devicePixelRatio||1;const w=cv.clientWidth,h=+cv.getAttribute('height');
+function setupCanvas(cv){const dpr=window.devicePixelRatio||1;const w=cv.clientWidth,h=cv.dataset.square?w:+cv.getAttribute('height');
   cv.style.height=h+'px';cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);return {g,w,h}}
 function niceTicks(lo,hi,n=5){const span=hi-lo||1;const step0=span/n;const mag=10**Math.floor(Math.log10(step0));
   const step=[1,2,2.5,5,10].map(m=>m*mag).find(s=>s>=step0);const out=[];for(let t=Math.ceil(lo/step)*step;t<=hi+1e-12;t+=step)out.push(+t.toPrecision(12));return out}
@@ -230,8 +263,8 @@ function plot(cv,o){
   g.clearRect(0,0,w,h);g.font='11px "JetBrains Mono", ui-monospace, monospace';g.lineWidth=1;
   const yt=niceTicks(y0,y1,o.yTicks||5),xt=niceTicks(x0,x1,Math.max(3,Math.floor((w-pad.l)/90)));
   g.strokeStyle=gr;g.fillStyle=mu;g.textAlign='right';g.textBaseline='middle';
-  yt.forEach(t=>{g.beginPath();g.moveTo(pad.l,Y(t)+.5);g.lineTo(w-pad.r,Y(t)+.5);g.stroke();g.fillText(o.yfmt?o.yfmt(t):t,pad.l-6,Y(t))});
-  g.textAlign='center';g.textBaseline='top';xt.forEach(t=>g.fillText(t,X(t),h-pad.b+6));
+  yt.forEach(t=>{g.beginPath();g.moveTo(pad.l,Y(t)+.5);g.lineTo(w-pad.r,Y(t)+.5);g.stroke();g.fillText(lbl(o.yfmt?o.yfmt(t):t),pad.l-6,Y(t))});
+  g.textAlign='center';g.textBaseline='top';xt.forEach(t=>g.fillText(lbl(t),X(t),h-pad.b+6));
   g.save();g.beginPath();g.rect(pad.l,pad.t,w-pad.l-pad.r,h-pad.t-pad.b);g.clip();
   (o.refs||[]).forEach(r=>{g.strokeStyle=css(r.color);g.setLineDash([5,4]);g.lineWidth=1.3;g.beginPath();g.moveTo(pad.l,Y(r.y));g.lineTo(w-pad.r,Y(r.y));g.stroke();g.setLineDash([])});
   (o.series||[]).forEach(s=>{const c=css(s.color);
@@ -241,6 +274,8 @@ function plot(cv,o){
     else if(s.type==='bar'){const bw=Math.max(1,(X(x0+1)-X(x0))*.8);for(let i=0;i<s.x.length;i++){g.fillStyle=css(s.colorOf(i));const a=Y(0),b=Y(s.y[i]);g.fillRect(X(s.x[i])-bw/2,Math.min(a,b),bw,Math.max(1,Math.abs(a-b)))}}
     else{const r=s.r||1.6;for(let i=0;i<s.x.length;i++){g.fillStyle=s.colorOf?css(s.colorOf(i)):c;g.beginPath();g.arc(X(s.x[i]),Y(s.y[i]),s.rOf?s.rOf(i):r,0,7);g.fill()}}});
   g.restore();g.strokeStyle=mu;g.beginPath();g.moveTo(pad.l+.5,pad.t);g.lineTo(pad.l+.5,h-pad.b+.5);g.lineTo(w-pad.r,h-pad.b+.5);g.stroke();
+  if(o.ylabel){g.fillStyle=fg;g.textAlign='left';g.textBaseline='top';g.font='italic 13px "STIX Two Text", serif';g.fillText(o.ylabel,pad.l+8,pad.t+2);g.font='11px "JetBrains Mono", ui-monospace, monospace'}
+  cv._X=X;cv._Y=Y;cv._inv=px=>x0+(px-pad.l)/(w-pad.l-pad.r)*(x1-x0);
   if(o.xlabel){g.fillStyle=mu;g.textAlign='right';g.textBaseline='bottom';g.fillText(o.xlabel,w-pad.r,h-pad.b-4)}
 }
 function range(arr,padFrac=.06){let lo=Infinity,hi=-Infinity;for(const v of arr){if(v<lo)lo=v;if(v>hi)hi=v}const p=(hi-lo||1)*padFrac;return [lo-p,hi+p]}
@@ -284,7 +319,7 @@ function drawHeat(){const c=ONE.c,cv=$('heat');const g=cv.getContext('2d');
   g.putImageData(img,0,0)}
 function hex(s){s=s.replace('#','');if(s.length===3)s=s.split('').map(x=>x+x).join('');return [0,2,4].map(i=>parseInt(s.slice(i,i+2),16))}
 function drawRows(){const c=ONE.c;const xs=[],ys=[];for(let d=1;d<=c;d++){xs.push(d);ys.push(ONE.R[d])}
-  const [lo,hi]=range(ys.concat([0]));plot($('rows'),{xr:[0.5,c+.5],yr:[lo,hi],xlabel:'d',series:[{type:'bar',x:xs,y:ys,colorOf:i=>xs[i]%2?'--pos':'--neg'}]})}
+  const [lo,hi]=range(ys.concat([0]));plot($('rows'),{xr:[0.5,c+.5],yr:[lo,hi],xlabel:'d',ylabel:'R_c(d)',series:[{type:'bar',x:xs,y:ys,colorOf:i=>xs[i]%2?'--pos':'--neg'}]})}
 function mp(b,e,m){let r=1n;b%=m;while(e>0n){if(e&1n)r=r*b%m;b=b*b%m;e>>=1n}return r}
 
 // chips
@@ -310,7 +345,7 @@ function drawGrowth(){if(!DATA)return;const {S,N}=DATA;const xs=[],ys=[],cat=[];
   for(let c=4;c<=N;c++){const v=-S[c];xs.push(c);ys.push(VIEW==='raw'?v:v/c-Math.log(c)/4);cat.push(isPow2(c)?'--pos':isPrime(c)?'--accent':'--muted')}
   const mx=[],my=[];for(let c=4;c<=N;c+=Math.max(1,Math.floor(N/300))){mx.push(c);my.push(VIEW==='raw'?c/4*(Math.log(c)-LN2+GAMMA):(GAMMA-LN2)/4)}
   let [lo,hi]=range(ys.concat(my));if(VIEW==='raw')lo=Math.min(lo,0);
-  plot($('gChart'),{xr:[0,N],yr:[lo,hi],xlabel:'c',padL:62,yfmt:VIEW==='raw'?null:(t=>t.toFixed(2)),refs:VIEW==='raw'?[{y:0,color:'--muted'}]:[],
+  plot($('gChart'),{xr:[0,N],yr:[lo,hi],xlabel:'c',ylabel:VIEW==='raw'?'𝒮(c)':'𝒮(c)/c − (log c)/4',padL:62,yfmt:VIEW==='raw'?null:(t=>t.toFixed(2)),refs:VIEW==='raw'?[{y:0,color:'--muted'}]:[],
     series:[{type:'dot',x:xs,y:ys,colorOf:i=>cat[i],rOf:i=>cat[i]==='--muted'?1.3:2.1},{type:'line',x:mx,y:my,color:'--ok',width:1.8,dash:VIEW==='raw'?null:[6,4]}]});
   // checks
   let minV=Infinity,minC=0,neg=[];for(let c=4;c<=N;c++){const v=-S[c];if(v<=0)neg.push(c);if(v/(c*Math.log(c))<minV){minV=v/(c*Math.log(c));minC=c}}
@@ -339,6 +374,18 @@ function renderInts(){const {num,N}=DATA;const out=[];for(let c=1;c<=N;c++)if(nu
   $('intChips').innerHTML=out.map(c=>`<button class="chip" data-c="${c}" title="S(c) = ${num[c]/c}">${c}${isPrime(c)?'ᵖ':''} → ${num[c]/c}</button>`).join('')+
   `<span class="note" style="align-self:center">${out.length} values of c ≤ ${N} with S(c) ∈ ℤ (ᵖ = prime). Click one to open it in Experiment 1.</span>`}
 $('intChips').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b&&+b.dataset.c<=3000){$('cIn').value=b.dataset.c;renderOne();$('one').scrollIntoView({behavior:'smooth'})}});
+
+// growth chart hover + click
+(function(){const cv=$('gChart'),tip=$('gTip'),ring=$('gRing');
+  const at=e=>{if(!DATA||!cv._inv)return null;const r=cv.getBoundingClientRect();const c=Math.round(cv._inv(e.clientX-r.left));return c>=4&&c<=DATA.N?c:null};
+  cv.addEventListener('mousemove',e=>{const c=at(e);if(c==null){tip.hidden=ring.hidden=true;return}
+    const v=-DATA.S[c],y=VIEW==='raw'?v:v/c-Math.log(c)/4,x=cv._X(c),yy=cv._Y(y);
+    const kind=isPow2(c)?'power of 2':isPrime(c)?'prime':'composite';
+    tip.innerHTML=`c = ${c} · ${kind}<br>𝒮(c) = ${frac(-DATA.num[c],c)} ≈ ${fmt(v,3)}<br>𝒮(c)/c − (log c)/4 = ${fmt(v/c-Math.log(c)/4,4)}`;
+    tip.style.left=x+'px';tip.style.top=yy+'px';ring.style.left=x+'px';ring.style.top=yy+'px';tip.hidden=ring.hidden=false});
+  cv.addEventListener('mouseleave',()=>{tip.hidden=ring.hidden=true});
+  cv.addEventListener('click',e=>{const c=at(e);if(c!=null&&c<=3000){$('cIn').value=c;renderOne();$('one').scrollIntoView({behavior:'smooth'})}});
+})();
 $('nGo').onclick=runRange;$('nIn').addEventListener('keydown',e=>{if(e.key==='Enter')runRange()});
 $('vRaw').onclick=()=>{VIEW='raw';$('vRaw').setAttribute('aria-pressed','true');$('vNorm').setAttribute('aria-pressed','false');drawGrowth()};
 $('vNorm').onclick=()=>{VIEW='norm';$('vNorm').setAttribute('aria-pressed','true');$('vRaw').setAttribute('aria-pressed','false');drawGrowth()};
