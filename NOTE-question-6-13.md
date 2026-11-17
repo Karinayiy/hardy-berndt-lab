@@ -1,6 +1,6 @@
 # Numerical evidence on Question 6.13
 
-*Finite averages of a Hardy–Berndt sum*, draft of September 2026. Notation follows the paper: 𝒮(c) = −S(c).
+Notation: 𝒮(c) = −S(c). Theorem and question numbers refer to the unpublished research notes.
 
 ## Summary
 

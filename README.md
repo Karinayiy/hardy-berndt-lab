@@ -1,6 +1,6 @@
 # Hardy–Berndt Sum Lab
 
-An interactive companion to *Finite averages of a Hardy–Berndt sum: divisor formulas and prime denominators* (Berndt, Bhat, Albattal, Ye, Zaharescu; manuscript in preparation) and the follow-up note *Properties of T₂(c)*.
+An interactive notebook on a Hardy–Berndt-type sum S(c) and its pieces T₁(c), T₂(c). Theorem and question numbers refer to the unpublished research notes it accompanies.
 
 Open `index.html` in a browser. Everything runs locally, with no build step.
 
