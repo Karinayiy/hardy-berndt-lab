@@ -42,4 +42,27 @@ Powers of two: K(1024) = −0.391, K(2048) = −0.372, K(4096) = −0.615, K(819
 - The block statistics are unchanged by the final rounding step (c·S(c) ∈ ℤ), because the rounding error is far below the reported precision.
 - Code: `scripts/engine.js` and `scripts/block_stats.js` in this repository. The interactive lab (`index.html`) reproduces the statistics for c ≤ 6000 in the browser.
 
+## Follow-up: what the O(c) fluctuation depends on
+
+Over 2000 ≤ c ≤ 6000, grouping K(c) by the residue of c modulo q gives:
+
+| q | share of the variance of K(c) explained by c mod q |
+|---|---|
+| 2, 4, 8 | 0.0% |
+| 3 | 24.9% |
+| 5 | 19.6% |
+| 7 | 11.0% |
+| 9 | 32.4% |
+| 15 | 46.2% |
+
+So the fluctuation does not see the 2-part of c at all, but depends strongly on c modulo small odd numbers. Within each modulus, the mean of K(c) is highest when q | c + 1 and lowest when q | c − 1 (for q = 3: −0.183 at c ≡ 2, −0.309 at c ≡ 1, −0.299 at c ≡ 0).
+
+An empirical predictor that matches this pattern is
+
+F(c) = Σ_{d | c+1, d odd} φ(d)/d² − Σ_{d | c−1, d odd} φ(d)/d².
+
+The least-squares fit is K(c) ≈ −0.2635 + 0.297·F(c), with correlation 0.706, so F(c) explains about half of the variance. Using only c + 1 already gives correlation 0.68, against 0.47 for c − 1 alone. Simpler variants (Σ 1/d or Σ 1/d² in place of φ(d)/d²) do slightly worse, at correlations 0.69 and 0.58.
+
+This is a guess fitted to data, not a derivation. A plausible source is the Dedekind sums s(r, c) in Theorem 5.3, which are large when r/c is close to a fraction with small odd denominator. If that is right, it would also explain why K(c) does not settle to a constant: its value depends on the arithmetic of c ± 1, so it has a distribution rather than a limit.
+
 These are numerical observations, not proofs.

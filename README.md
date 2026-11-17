@@ -9,6 +9,7 @@ Open `index.html` in a browser. Everything runs locally, with no build step.
 - **Experiment 3:** numerical convergence of the proved summatory formulas.
 - **Experiment 4:** prime denominators and the congruence 2^(p−1) ≡ 1 + p (mod p²).
 - **Experiment 5:** partial sums of the Fourier series for S₂(c) (Theorem 6.10) against the exact value.
+- **Experiment 6:** an exploratory follow-up to Question 6.13, not in either paper. It shows that the O(c) fluctuation of K(c) depends on c modulo small odd numbers (not powers of 2), and fits K(c) against a divisor-sum predictor F(c) built from c + 1 and c − 1.
 
 `NOTE-question-6-13.md` records numerical evidence on Question 6.13 up to c = 20000.
 

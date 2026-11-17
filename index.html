@@ -127,6 +127,7 @@ footer{font-size:12.5px;color:var(--muted);display:flex;flex-direction:column;ga
     <a href="#sums"><b>3</b>Summatory asymptotics</a>
     <a href="#primes"><b>4</b>Prime denominators</a>
     <a href="#fourier"><b>5</b>Fourier series</a>
+    <a href="#residues"><b>6</b>Residues of c</a>
   </nav>
 </div>
 <figure class="herofig">
@@ -252,6 +253,29 @@ footer{font-size:12.5px;color:var(--muted);display:flex;flex-direction:column;ga
   <div class="checks" id="fChecks"></div>
 </section>
 
+<!-- 6. arithmetic of the O(c) term -->
+<section id="residues">
+  <div class="sechead">
+    <span class="num">EXPERIMENT 6 · BEYOND THE PAPER</span>
+    <h2>The O(c) term remembers c mod small odd numbers</h2>
+    <span class="sub">A follow-up to Question 6.13, not a result of either paper</span>
+  </div>
+  <p class="note">Experiment 2 shows that K(c) = 𝒮(c)/c − (log c)/4 keeps a spread of about ±0.115 that does not shrink. Grouping c by its residue mod q shows where much of that spread comes from. Each bar is the mean of K(c) over the top half of the Experiment 2 range, for one residue class. The dashed line is the overall mean.</p>
+  <div class="controls">
+    <span class="sub">modulus q</span>
+    <div class="chips" id="qChips"></div>
+  </div>
+  <figure><canvas id="qChart" height="280" aria-label="Mean of K(c) by residue of c"></canvas>
+    <figcaption><span style="color:var(--pos)">■</span> c ≡ −1 (mod q), <span style="color:var(--neg)">■</span> c ≡ 1 (mod q), <span style="color:var(--muted)">■</span> other residues.</figcaption></figure>
+  <div class="checks" id="qChecks"></div>
+  <p class="note">The pattern suggests one predictor built from the odd divisors of c + 1 and c − 1:</p>
+  <div class="def" style="font-size:19px">F(c) = Σ<sub>d | c+1, d odd</sub> φ(d)/d² − Σ<sub>d | c−1, d odd</sub> φ(d)/d²
+    <small>This is an empirical guess, chosen because it matches the residue pattern above. Nothing in either paper predicts it.</small></div>
+  <figure><canvas id="fcChart" height="320" aria-label="K(c) against F(c)"></canvas>
+    <figcaption>Each dot is one c in the top half of the Experiment 2 range. The green line is the least-squares fit.</figcaption></figure>
+  <div class="checks" id="fcChecks"></div>
+</section>
+
 <footer>
   <span>All values in Experiment 1 and the prime table come from integer arithmetic on the literal sums. Experiments 2–3 use the divisor formula for T₁ and the Dedekind-sum formula for T₂ in floating point; since c·S(c) ∈ ℤ, each S(c) is rounded to the exact fraction before it is plotted.</span>
 </footer>
@@ -283,7 +307,7 @@ const fmt=(x,k=6)=>(Math.abs(x)>=1e5?x.toExponential(4):(+x.toFixed(k)).toString
 const lbl=v=>String(v).replace('-','−');
 
 // ---------- canvas plotting ----------
-function setupCanvas(cv){const dpr=window.devicePixelRatio||1;const w=cv.clientWidth,h=cv.dataset.square?w:+cv.getAttribute('height');
+function setupCanvas(cv){const dpr=window.devicePixelRatio||1;const w=cv.clientWidth,h=cv.dataset.square?w:+(cv.dataset.h||(cv.dataset.h=cv.getAttribute('height')));
   cv.style.height=h+'px';cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);return {g,w,h}}
 function niceTicks(lo,hi,n=5){const span=hi-lo||1;const step0=span/n;const mag=10**Math.floor(Math.log10(step0));
   const step=[1,2,2.5,5,10].map(m=>m*mag).find(s=>s>=step0);const out=[];for(let t=Math.ceil(lo/step)*step;t<=hi+1e-12;t+=step)out.push(+t.toPrecision(12));return out}
@@ -303,7 +327,7 @@ function plot(cv,o){
     if(s.type==='line'){g.strokeStyle=c;g.lineWidth=s.width||1.6;if(s.dash)g.setLineDash(s.dash);g.beginPath();
       for(let i=0;i<s.x.length;i++){const px=X(s.x[i]),py=Y(s.y[i]);i?g.lineTo(px,py):g.moveTo(px,py)}g.stroke();g.setLineDash([]);
       if(s.end){const i=s.x.length-1;g.fillStyle=c;g.beginPath();g.arc(X(s.x[i]),Y(s.y[i]),3,0,7);g.fill()}}
-    else if(s.type==='bar'){const bw=Math.max(1,(X(x0+(s.bw||1))-X(x0))*(s.gap||.8));for(let i=0;i<s.x.length;i++){g.fillStyle=css(s.colorOf(i));const a=Y(0),b=Y(s.y[i]);g.fillRect(X(s.x[i])-bw/2,Math.min(a,b),bw,Math.max(1,Math.abs(a-b)))}}
+    else if(s.type==='bar'){const bw=Math.max(1,(X(x0+(s.bw||1))-X(x0))*(s.gap||.8));for(let i=0;i<s.x.length;i++){g.fillStyle=css(s.colorOf(i));const a=Y(s.base??0),b=Y(s.y[i]);g.fillRect(X(s.x[i])-bw/2,Math.min(a,b),bw,Math.max(1,Math.abs(a-b)))}}
     else{const r=s.r||1.6;for(let i=0;i<s.x.length;i++){g.fillStyle=s.colorOf?css(s.colorOf(i)):c;g.beginPath();g.arc(X(s.x[i]),Y(s.y[i]),s.rOf?s.rOf(i):r,0,7);g.fill()}}});
   g.restore();g.strokeStyle=mu;g.beginPath();g.moveTo(pad.l+.5,pad.t);g.lineTo(pad.l+.5,h-pad.b+.5);g.lineTo(w-pad.r,h-pad.b+.5);g.stroke();
   if(o.ylabel){g.fillStyle=fg;g.textAlign='left';g.textBaseline='top';g.font='italic 13px "STIX Two Text", serif';g.fillText(o.ylabel,pad.l+8,pad.t+2);g.font='11px "JetBrains Mono", ui-monospace, monospace'}
@@ -362,18 +386,18 @@ const igcd=(a,b)=>{while(b){const t=a%b;a=b;b=t}return a};
 function A2(q){let s=0;for(let a=1;a<=Math.floor(q/2);a++)if(igcd(a,q)===1)s+=ded(2*a,q)-2*ded(a,q);return 4*s}
 // heat hover
 (function(){const cv=$('heat'),tip=$('hTip');
-  cv.addEventListener('mousemove',e=>{const c=ONE.c;if(!c||c>400){tip.hidden=true;return}const r=cv.getBoundingClientRect();
+  cv.addEventListener('pointermove',e=>{const c=ONE.c;if(!c||c>400){tip.hidden=true;return}const r=cv.getBoundingClientRect();
     const j=Math.min(c,Math.floor((e.clientX-r.left)/r.width*c)+1),d=Math.min(c,Math.floor((e.clientY-r.top)/r.height*c)+1);
     const q=Math.floor(d*j/c),sg=q%2?'−':'+';
     tip.innerHTML=`d = ${d}, j = ${j}<br>⌊dj/c⌋ = ${q}, sign ${sg}1<br>((j/c)) = ${j===c?'0':frac(2*j-c,2*c)}`;
     tip.style.left=(e.clientX-r.left)+'px';tip.style.top=(e.clientY-r.top)+'px';tip.hidden=false});
-  cv.addEventListener('mouseleave',()=>{tip.hidden=true})})();
+  cv.addEventListener('pointerleave',()=>{tip.hidden=true})})();
 
 // chips
 const PRESET=[[29,'S∈ℤ prime'],[37,'S∈ℤ prime'],[64,'2⁶'],[22,'6t+4'],[105,'3·5·7'],[360,''],[997,'prime']];
 $('cChips').innerHTML=PRESET.map(([c,t])=>`<button class="chip" data-c="${c}">${c}${t?' · '+t:''}</button>`).join('');
 $('cChips').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){$('cIn').value=b.dataset.c;renderOne()}});
-$('cGo').onclick=renderOne;$('cIn').addEventListener('keydown',e=>{if(e.key==='Enter')renderOne()});
+$('cGo').onclick=renderOne;$('cIn').addEventListener('keydown',e=>{if(e.key==='Enter')renderOne()});$('cIn').addEventListener('change',renderOne);
 
 // ---------- Experiments 2/3 via worker ----------
 const workerSrc=ENGINE+`
@@ -386,7 +410,7 @@ let DATA=null,VIEW='raw';
 function runRange(){let N=Math.round(+$('nIn').value);if(!(N>=50))N=50;if(N>6000)N=6000;$('nIn').value=N;
   if(worker)worker.terminate();worker=new Worker(W);const t0=performance.now();$('nStatus').textContent='computing…';
   worker.onmessage=e=>{if(e.data.progress){$('nStatus').textContent=`computing… c = ${e.data.progress} / ${N}`;return}
-    DATA={...e.data,N};$('nStatus').textContent=`${N} values in ${((performance.now()-t0)/1000).toFixed(1)} s`;drawGrowth();drawSums();renderInts()};
+    DATA={...e.data,N};$('nStatus').textContent=`${N} values in ${((performance.now()-t0)/1000).toFixed(1)} s`;drawGrowth();drawSums();renderInts();drawMod()};
   worker.postMessage({N})}
 function drawGrowth(){if(!DATA)return;const {S,N}=DATA;const xs=[],ys=[],cat=[];
   for(let c=4;c<=N;c++){const v=-S[c];xs.push(c);ys.push(VIEW==='raw'?v:v/c-Math.log(c)/4);cat.push(isPow2(c)?'--pos':isPrime(c)?'--accent':'--muted')}
@@ -432,12 +456,12 @@ $('intChips').addEventListener('click',e=>{const b=e.target.closest('[data-c]');
 // growth chart hover + click
 (function(){const cv=$('gChart'),tip=$('gTip'),ring=$('gRing');
   const at=e=>{if(!DATA||!cv._inv||VIEW==='dist')return null;const r=cv.getBoundingClientRect();const c=Math.round(cv._inv(e.clientX-r.left));return c>=4&&c<=DATA.N?c:null};
-  cv.addEventListener('mousemove',e=>{const c=at(e);if(c==null){tip.hidden=ring.hidden=true;return}
+  cv.addEventListener('pointermove',e=>{const c=at(e);if(c==null){tip.hidden=ring.hidden=true;return}
     const v=-DATA.S[c],y=VIEW==='raw'?v:v/c-Math.log(c)/4,x=cv._X(c),yy=cv._Y(y);
     const kind=isPow2(c)?'power of 2':isPrime(c)?'prime':'composite';
     tip.innerHTML=`c = ${c} · ${kind}<br>𝒮(c) = ${frac(-DATA.num[c],c)} ≈ ${fmt(v,3)}<br>𝒮(c)/c − (log c)/4 = ${fmt(v/c-Math.log(c)/4,4)}`;
     tip.style.left=x+'px';tip.style.top=yy+'px';ring.style.left=x+'px';ring.style.top=yy+'px';tip.hidden=ring.hidden=false});
-  cv.addEventListener('mouseleave',()=>{tip.hidden=ring.hidden=true});
+  cv.addEventListener('pointerleave',()=>{tip.hidden=ring.hidden=true});
   cv.addEventListener('click',e=>{const c=at(e);if(c!=null&&c<=3000){$('cIn').value=c;renderOne();$('one').scrollIntoView({behavior:'smooth'})}});
 })();
 $('nGo').onclick=runRange;$('nIn').addEventListener('keydown',e=>{if(e.key==='Enter')runRange()});
@@ -481,8 +505,37 @@ function runFourier(){let c=Math.round(+$('fIn').value);if(!(c>=2))c=2;if(c>400)
 let FOURIER=0;
 $('fGo').onclick=runFourier;['fIn','fL'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter')runFourier()}));
 
+// ---------- Experiment 6 ----------
+let QMOD=3;const QS=[2,3,4,5,7,8,9,15,21,105];
+$('qChips').innerHTML=QS.map(q=>`<button class="chip" data-q="${q}" aria-pressed="${q===QMOD}">${q}</button>`).join('');
+$('qChips').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;QMOD=+b.dataset.q;
+  $('qChips').querySelectorAll('[data-q]').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.q===QMOD)));drawMod()});
+function kStats(q,a,N){const S=DATA.S;const sum=new Float64Array(q),n=new Float64Array(q);let tot=0,cnt=0;const ks=[];
+  for(let c=a;c<=N;c++){const k=-S[c]/c-Math.log(c)/4;ks.push([c,k]);sum[c%q]+=k;n[c%q]++;tot+=k;cnt++}
+  const mean=tot/cnt,m=Array.from(sum,(s,r)=>s/n[r]);let tv=0,bv=0;ks.forEach(([c,k])=>{tv+=(k-mean)**2;bv+=(m[c%q]-mean)**2});return {m,mean,R2:bv/tv}}
+function drawMod(){if(!DATA)return;const q=QMOD,N=DATA.N,a=Math.max(4,Math.ceil(N/2));const {m,mean,R2}=kStats(q,a,N);
+  const xs=m.map((_,r)=>r),[lo,hi]=range(m.concat([mean]),.25);
+  plot($('qChart'),{xr:[-.6,q-.4],yr:[Math.min(lo,mean),Math.max(hi,mean)],xlabel:'c mod '+q,ylabel:'mean K(c)',padL:58,yfmt:t=>t.toFixed(2),xfmt:t=>Number.isInteger(t)&&t>=0&&t<q?t:'',
+    refs:[{y:mean,color:'--ok'}],series:[{type:'bar',x:xs,y:m.map(v=>v),base:mean,bw:1,gap:q>30?1:.7,colorOf:i=>q>2&&i===q-1?'--pos':q>2&&i===1?'--neg':'--muted'}]});
+  const R=QS.map(qq=>[qq,kStats(qq,a,N).R2]);
+  check($('qChecks'),[
+    ['info','c mod '+q,`Residue class mod ${q} explains R² = ${(R2*100).toFixed(1)}% of the variance of K(c) over ${a} ≤ c ≤ ${N}. Random labels would give about ${((q-1)/(N-a)*100).toFixed(1)}%${(q-1)/(N-a)>.05?', so raise the range in Experiment 2 for a cleaner reading':''}.`+(q>2?` Highest mean at c ≡ ${m.indexOf(Math.max(...m))}, lowest at c ≡ ${m.indexOf(Math.min(...m))}.`:'')],
+    ['info','pattern',`R² by modulus: ${R.map(([qq,r])=>`${qq}: ${(r*100).toFixed(1)}%`).join(' · ')}. Powers of 2 explain almost nothing, while odd moduli explain a lot, and more as they gain prime factors. The mean is highest when q divides c + 1 and lowest when q divides c − 1.`]]);
+  drawFc(a,N)}
+function drawFc(a,N){const S=DATA.S,M=N+1,sp=new Float64Array(M+1);
+  for(let d=1;d<=M;d+=2){const w=phi(d)/(d*d);for(let n=d;n<=M;n+=d)sp[n]+=w}
+  const xs=[],ys=[];for(let c=a;c<=N;c++){xs.push(sp[c+1]-sp[c-1]);ys.push(-S[c]/c-Math.log(c)/4)}
+  const n=xs.length,mx=xs.reduce((p,q)=>p+q)/n,my=ys.reduce((p,q)=>p+q)/n;let sxy=0,sxx=0,syy=0;
+  for(let i=0;i<n;i++){sxy+=(xs[i]-mx)*(ys[i]-my);sxx+=(xs[i]-mx)**2;syy+=(ys[i]-my)**2}
+  const b=sxy/sxx,a0=my-b*mx,r=sxy/Math.sqrt(sxx*syy),[x0,x1]=range(xs),[y0,y1]=range(ys);
+  let rs=0;for(let i=0;i<n;i++)rs+=(ys[i]-a0-b*xs[i])**2;
+  plot($('fcChart'),{xr:[x0,x1],yr:[y0,y1],xlabel:'F(c)',ylabel:'K(c)',padL:58,yfmt:t=>t.toFixed(2),xfmt:t=>t.toFixed(1),
+    series:[{type:'dot',x:xs,y:ys,color:'--accent',r:1.6},{type:'line',x:[x0,x1],y:[a0+b*x0,a0+b*x1],color:'--ok',width:2}]});
+  check($('fcChecks'),[['info','fit',`K(c) ≈ ${lbl(a0.toFixed(4))} + ${b.toFixed(4)}·F(c), correlation r = ${r.toFixed(3)}, so F explains ${(r*r*100).toFixed(1)}% of the variance. The leftover spread is ±${Math.sqrt(rs/n).toFixed(3)}, down from ±${Math.sqrt(syy/n).toFixed(3)}.`],
+    ['info','reading',`The intercept is the mean of K(c), about −0.263, because F(c) averages to 0. So F accounts for much of the fluctuation, but not for the gap between −0.263 and the constant −0.029 in (6.18).`]])}
+
 // ---------- boot + theme/resize ----------
-function redrawAll(){drawHeat($('heroHeat'),89);if(ONE.c){drawHeat();drawRows()}drawGrowth();drawSums();if(FOURIER)runFourier()}
+function redrawAll(){drawHeat($('heroHeat'),89);if(ONE.c){drawHeat();drawRows()}drawGrowth();drawSums();drawMod();if(FOURIER)runFourier()}
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(redrawAll,120)});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawAll);
 new MutationObserver(redrawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
