@@ -35,7 +35,7 @@ header{display:flex;flex-direction:column;gap:10px}
 h1{font-family:var(--display);font-weight:400;font-size:clamp(38px,6vw,58px);line-height:1.02;margin:0;text-wrap:balance}
 h1 i{color:var(--accent)}
 h2{font-family:var(--display);font-weight:400;font-size:30px;margin:0;line-height:1.1;text-wrap:balance}
-.zh{color:var(--muted);font-size:14px}
+.sub{color:var(--muted);font-size:14px}
 p{margin:0;max-width:68ch}
 .def{font-family:var(--display);font-size:22px;line-height:1.4;padding:14px 18px;border-left:3px solid var(--accent);background:var(--soft);border-radius:0 6px 6px 0;max-width:none;overflow-x:auto}
 .def small{font-family:var(--body);font-size:13px;color:var(--muted);display:block;margin-top:4px}
@@ -93,7 +93,6 @@ footer{font-size:12.5px;color:var(--muted);display:flex;flex-direction:column;ga
 <header>
   <div class="eyebrow">Companion to “Finite averages of a Hardy–Berndt sum” and “Properties of T₂(c)”</div>
   <h1>Hardy–Berndt Sum <i>Lab</i></h1>
-  <p class="zh">Hardy–Berndt 和数值实验室：输入任意 c，精确计算 S(c)、T₁、T₂，并对照论文中的定理与猜想。</p>
   <div class="def">
     S(c) = Σ<sub>d=1</sub><sup>c</sup> Σ<sub>j=1</sub><sup>c</sup> (−1)<sup>⌊dj/c⌋</sup> ((j/c)),&nbsp;&nbsp; 𝒮(c) = −S(c)
     <small>((x)) is the sawtooth: x − ⌊x⌋ − ½ off the integers, 0 on them. Extending j to 2c gives T₂(c); extending d to 2c gives T₁(c); extending both gives T(c) = 0.</small>
@@ -105,7 +104,6 @@ footer{font-size:12.5px;color:var(--muted);display:flex;flex-direction:column;ga
   <div class="sechead">
     <span class="num">EXPERIMENT 1 · ONE DENOMINATOR</span>
     <h2>Exact values at a single c</h2>
-    <span class="zh">单个分母 c 的精确值、恒等式检验与符号矩阵</span>
   </div>
   <div class="controls">
     <label for="cIn">c =</label><input id="cIn" type="number" min="1" max="3000" value="29">
@@ -131,7 +129,7 @@ footer{font-size:12.5px;color:var(--muted);display:flex;flex-direction:column;ga
   <div class="sechead">
     <span class="num">EXPERIMENT 2 · POINTWISE GROWTH</span>
     <h2>Is 𝒮(c) positive, and how fast does it grow?</h2>
-    <span class="zh">猜想 6.12（𝒮(c) ≥ 0）与问题 6.13（逐点渐近）</span>
+    <span class="sub">Conjecture 6.12 (𝒮(c) ≥ 0) and Question 6.13 (pointwise asymptotics)</span>
   </div>
   <p class="note">The paper asks whether 𝒮(c) = (c/4)(log c − log 2 + γ) + o(c). The second view subtracts the main term (c log c)/4 and divides by c; if the proposed formula holds, the points should settle at (γ − log 2)/4 ≈ −0.0290.</p>
   <div class="controls">
@@ -158,7 +156,7 @@ footer{font-size:12.5px;color:var(--muted);display:flex;flex-direction:column;ga
   <div class="sechead">
     <span class="num">EXPERIMENT 3 · SUMMATORY ASYMPTOTICS</span>
     <h2>The three proved averages, converging</h2>
-    <span class="zh">定理 4.5 与 T₂ 笔记定理 1.1 的数值收敛</span>
+    <span class="sub">Theorem 4.5 of the paper and Theorem 1.1 of the T₂ note</span>
   </div>
   <p class="note">Each curve is a normalised partial sum over c ≤ x; the dashed line is the proved limit. The T₂ sum carries an O(x²) error against an x² log x main term, so it closes in only like 1/log x.</p>
   <div class="tri">
@@ -174,7 +172,7 @@ footer{font-size:12.5px;color:var(--muted);display:flex;flex-direction:column;ga
   <div class="sechead">
     <span class="num">EXPERIMENT 4 · PRIME DENOMINATORS</span>
     <h2>When is S(p) an integer?</h2>
-    <span class="zh">定理 6.9：p·S(p) ≡ (q<sub>p</sub>(2) − 1)/2 (mod p)；S(p) ∈ ℤ ⇔ 2<sup>p−1</sup> ≡ 1 + p (mod p²)</span>
+    <span class="sub">Theorem 6.9: p·S(p) ≡ (q<sub>p</sub>(2) − 1)/2 (mod p), so S(p) ∈ ℤ ⇔ 2<sup>p−1</sup> ≡ 1 + p (mod p²)</span>
   </div>
   <p class="note">The table computes p·S(p) mod p from the literal double sum and compares it with the Fermat-quotient prediction. The search below uses only the congruence, with exact big-integer arithmetic.</p>
   <div class="tablewrap"><table id="pTable"><thead><tr><th>p</th><th>S(p)</th><th>q<sub>p</sub>(2) mod p</th><th>(q−1)/2 mod p</th><th>p·S(p) mod p</th><th>match</th><th>S(p) ∈ ℤ</th></tr></thead><tbody></tbody></table></div>
@@ -186,14 +184,13 @@ footer{font-size:12.5px;color:var(--muted);display:flex;flex-direction:column;ga
   <div class="checks" id="pChecks"></div>
   <div class="sechead" style="margin-top:6px">
     <h2 style="font-size:22px">All integer values for c ≤ N</h2>
-    <span class="zh">问题 6.14：S(c) 为整数的 c（来自实验 2 的范围）</span>
+    <span class="sub">Question 6.14: the c with S(c) an integer, over the range of Experiment 2</span>
   </div>
   <div class="chips" id="intChips"></div>
 </section>
 
 <footer>
   <span>All values in Experiment 1 and the prime table come from integer arithmetic on the literal sums. Experiments 2–3 use the divisor formula for T₁ and the Dedekind-sum formula for T₂ in floating point; since c·S(c) ∈ ℤ, each S(c) is rounded to the exact fraction before it is plotted.</span>
-  <span>实验 1 与素数表为精确整数运算；实验 2–3 用论文中的公式（浮点）计算，再利用 c·S(c) ∈ ℤ 还原为精确分数。</span>
 </footer>
 </div>
 
